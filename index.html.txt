@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aflare Geolocație</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 15px;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .info-box {
+            margin-top: 20px;
+            text-align: left;
+            background: #e9ecef;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Detector Geolocație</h2>
+    <p>Află orașul sau coordonatele exacte ale dispozitivului tău.</p>
+
+    <!-- Caseta unde vor apărea datele prin IP -->
+    <div class="info-box" id="ip-info">
+        <strong>Se încarcă locația după IP...</strong>
+    </div>
+
+    <!-- Buton pentru solicitarea permisiunii GPS -->
+    <button onclick="solicitaGPS()">Află locația GPS exactă</button>
+
+    <div class="info-box" id="gps-info" style="display:none;"></div>
+</div>
+
+<script>
+    // 1. Aflarea orașului aproximativ la încărcarea paginii (prin IP)
+    window.onload = function() {
+        fetch('https://ipapi.co/json/')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('ip-info').innerHTML = `
+                    <strong>Locație aproximativă (IP):</strong><br>
+                    • Oraș: ${data.city || 'Necunoscut'}<br>
+                    • Regiune: ${data.region || 'Necunoscut'}<br>
+                    • Țară: ${data.country_name || 'Necunoscut'}<br>
+                    • Provider: ${data.org || 'N/A'}
+                `;
+            })
+            .catch(error => {
+                document.getElementById('ip-info').innerHTML = 'Nu s-au putut prelua datele IP.';
+            });
+    };
+
+    // 2. Aflarea coordonatelor GPS la apăsarea butonului (cu permisiune)
+    function solicitaGPS() {
+        const gpsBox = document.getElementById('gps-info');
+        gpsBox.style.display = 'block';
+        gpsBox.innerHTML = 'Se solicită accesul la GPS...';
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+                    gpsBox.innerHTML = `
+                        <strong>Coordonate GPS exacte:</strong><br>
+                        • Latitudine: ${lat}<br>
+                        • Longitudine: ${lon}<br>
+                        <a href="https://www.google.com/maps?q=${lat},${lon}" target="_blank">Deschide în Google Maps</a>
+                    `;
+                },
+                function(error) {
+                    gpsBox.innerHTML = 'Accesul la geolocație a fost refuzat de utilizator.';
+                }
+            );
+        } else {
+            gpsBox.innerHTML = 'Browserul nu suportă HTML5 Geolocation.';
+        }
+    }
+</script>
+
+</body>
+</html>
